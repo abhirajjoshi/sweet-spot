@@ -179,6 +179,9 @@ button.mh{border:0;background:none;font-family:inherit;cursor:pointer}
 .pcard .ps{font-size:13px;color:var(--mute);margin-top:2px}
 .pcard .pw{font-size:12px;margin-top:6px}
 .pcard .lk,#pres>.lk{margin:8px 0 0}
+.note{background:var(--card);border:1px solid var(--sweet);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px}
+.note[hidden]{display:none}
+.nb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.nb .lk{margin:0;padding:6px 12px}
 .also{font-size:12px;color:var(--mute);margin-top:12px}
 </style>
 </head>
@@ -188,6 +191,7 @@ button.mh{border:0;background:none;font-family:inherit;cursor:pointer}
   <p class="sub">The right time for the good things.</p>
   <div class="ctl"><span class="lbl">Planning for</span><div class="seg" id="city" role="group" aria-label="City"></div></div>
   <div class="tabs" role="tablist"><button class="tab" id="tabp" role="tab">Plan a trip</button><button class="tab" id="tabc" role="tab">Calendar</button><button class="keyb" id="shareb">Share</button></div>
+  <div class="note" id="shared" hidden>This link has different pins from the ones you saved. Yours are safe.<div class="nb"><button class="lk" id="shmine">Back to my pins</button><button class="lk" id="shuse">Replace mine with these</button></div></div>
   <div id="planview">
     <div class="ql">1. When are you free?</div><div class="chips" id="pw"></div><div class="chips" id="pw2"></div>
     <div class="ql">2. What kind of place?</div><div class="chips" id="pt"></div>
@@ -204,9 +208,9 @@ button.mh{border:0;background:none;font-family:inherit;cursor:pointer}
   <div id="rows"></div>
   </div>
   <details class="src"><summary>How sure are we? Sources and disclaimer</summary>
-  <p><b>Official</b>: fixed-date holidays, and 2026 festival dates from published state holiday lists. <b>Expected</b> (marked ~): 2027 festival dates worked out from the lunar calendar. They can shift by a day until the state notifies its official list, usually in December. Fruit, blooms, events and weather are typical patterns, not guarantees.</p>
-  <p>Karnataka holiday dates were last cross-checked on 17 Oct 2026 against <a href="https://www.officeholidays.com/countries/india/karnataka/2027" target="_blank" rel="noopener">officeholidays.com</a> and <a href="https://publicholidays.in/karnataka/" target="_blank" rel="noopener">publicholidays.in</a>. Maharashtra holiday dates, fruit seasons, events, comfort scores and crowd levels are from general knowledge and not yet verified. Crowd levels are estimates based on school holidays, long weekends and festival periods, not measured counts. On long weekends we count every place as one step busier than usual. Official notifications will be linked here once published.</p></details>
-  <p style="text-align:center;margin-top:24px"><a class="lk" id="fb" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;padding:6px 14px;font-size:13px">💬 Spotted a mistake? Tell us</a></p><p class="hint">Starts from the current month. Version: 31 Oct 2026. Long weekends count Saturday and Sunday as days off and use official dates only. Visits are counted anonymously, with no cookies and no personal data.</p>
+  <p><b>Official</b>: fixed-date holidays, and 2026 and 2027 dates from the state holiday lists. <b>Expected</b> (marked ~): dates no state list confirms yet. Eid, Bakrid, Muharram and Eid-e-Milad depend on the moon and can still shift by a day. Fruit, blooms, events and weather are typical patterns, not guarantees.</p>
+  <p>2027 holidays were checked on 23 Dec 2026 against press reports of the state lists: <a href="https://newskarnataka.com/bengaluru/karnataka-announces-2027-holidays-monthi-fest-on-restricted-list/22112026/" target="_blank" rel="noopener">Karnataka</a> and <a href="https://puneprimenews.com/pune/pune-district/maharashtra-public-holidays-2027-government-of-maharashtra-announces-public-holidays-for-2027-see-the-complete-list/" target="_blank" rel="noopener">Maharashtra</a>. Fruit seasons, events, comfort scores and crowd levels are from general knowledge and not yet verified. Crowd levels are estimates based on school holidays, long weekends and festival periods, not measured counts. On long weekends we count every place as one step busier than usual.</p></details>
+  <p style="text-align:center;margin-top:24px"><a class="lk" id="fb" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;padding:6px 14px;font-size:13px">💬 Spotted a mistake? Tell us</a></p><p class="hint">Starts from the current month. Version: 23 Dec 2026. Long weekends count Saturday and Sunday as days off and use official dates only. Visits are counted anonymously, with no cookies and no personal data.</p>
 </div>
 <script src="config.js"></script>
 <script>
@@ -223,6 +227,11 @@ const MM=(n,r,note)=>({n,s:r.flatMap(([a,b])=>M(n,a,b).s),note});
 const D=(n,m,d)=>({n,e:1,fixed:1,s:YRS.map(y=>[y,m,d,m,d,0])});
 const X=(n,...o)=>({n,e:1,s:o.map(([y,m1,d1,m2,d2,p])=>[y,m1,d1,m2,d2,p||0])});
 const F=o=>(o.fixed=1,o);
+// State holiday lists are out up to this year. Raise it once next year's lists are published and added below.
+const OFFICIAL_TO=2027;
+// OFF: which days of a longer festival are actual holidays. NH: a festival that is not a public holiday.
+const OFF=(o,...d)=>(o.off=d,o);
+const NH=o=>(o.nh=1,o.note='not a public holiday',o);
 const C=(n,c,note)=>({n,c,note});
 const CHIP={fruit:'Fruit',fest:'Holidays',long:'Long weekends',trip:'Getaways',event:'Events'};
 const COL={fruit:'#e8851a',fest:'#d6455d',long:'#3b82c4',trip:'#1f8a8a',event:'#7b5cc4'};
@@ -230,24 +239,28 @@ const NM={fruit:'Fruit in season',fest:'Holidays and festivals',long:'Long weeke
 const CITIES={
 blr:{name:'Bangalore',data:{
 fruit:[M('Mango',4,6),M('Jackfruit',4,7),M('Watermelon',3,6),M('Grapes',2,4),M('Strawberry',12,3,'Nandi Hills'),M('Orange',11,2,'Coorg'),M('Guava',8,12),M('Sapota',10,2),M('Custard apple',9,11),M('Jamun',5,7)],
-fest:[D('Sankranti',1,14),D('Republic Day',1,26),D('Ambedkar Jayanti',4,14),D('Labour Day',5,1),D('Independence Day',8,15),D('Gandhi Jayanti',10,2),D('Rajyotsava',11,1),D('Christmas',12,25),
-X('Maha Shivaratri',[2027,3,6,3,6]),F(X('Good Friday',[2027,3,26,3,26])),X('Ugadi',[2027,4,7,4,7,1]),X('Basava Jayanti',[2027,5,9,5,9]),X('Ganesh Chaturthi',[2027,9,4,9,4,1]),
-X('Dasara',[2026,10,19,10,20],[2027,10,4,10,14,1]),X('Valmiki Jayanti',[2026,10,26,10,26]),X('Diwali',[2026,11,8,11,10],[2027,10,28,11,1,1]),X('Kanakadasa Jayanti',[2026,11,27,11,27])],
+fest:[X('Sankranti',[2027,1,15,1,15],[2028,1,15,1,15]),D('Republic Day',1,26),D('Ambedkar Jayanti',4,14),D('Labour Day',5,1),D('Independence Day',8,15),D('Gandhi Jayanti',10,2),D('Rajyotsava',11,1),D('Christmas',12,25),
+X('Maha Shivaratri',[2027,3,6,3,6]),X('Eid al-Fitr',[2027,3,10,3,10]),X('Good Friday',[2027,3,26,3,26]),X('Ugadi',[2027,4,7,4,7]),X('Mahavir Jayanti',[2027,4,18,4,18]),X('Basava Jayanti',[2027,5,9,5,9]),X('Bakrid',[2027,5,17,5,17]),X('Muharram',[2027,6,16,6,16]),X('Eid-e-Milad',[2027,8,15,8,15]),X('Ganesh Chaturthi',[2027,9,4,9,4]),X('Mahalaya Amavasya',[2027,9,29,9,29]),
+X('Dasara',[2026,10,19,10,20],[2027,10,9,10,10]),X('Valmiki Jayanti',[2026,10,26,10,26],[2027,10,15,10,15]),OFF(X('Diwali',[2026,11,8,11,10],[2027,10,28,10,30]),[2027,10,28],[2027,10,30]),X('Kanakadasa Jayanti',[2026,11,27,11,27],[2027,11,16,11,16])],
 trip:[C('Coorg',[3,3,3,2,1,1,1,1,2,3,3,3]),C('Chikmagalur',[3,3,2,2,2,1,1,1,2,3,3,3]),C('Sakleshpur',[3,3,2,2,2,1,1,1,2,3,3,3]),C('Wayanad',[3,3,2,2,1,1,1,2,2,3,3,3]),C('Ooty',[2,2,3,3,3,2,1,1,2,2,2,2]),C('Hampi',[3,3,2,1,1,2,2,2,2,3,3,3]),C('Gokarna',[3,3,3,2,1,1,1,1,2,3,3,3]),C('Munnar',[2,3,3,3,2,1,1,1,2,3,3,3]),C('Mysuru',[3,3,2,1,1,2,2,2,3,3,3,3]),C('Mangalore',[3,3,2,2,1,1,1,1,2,2,3,3]),C('Udupi',[3,3,2,2,1,1,1,1,2,2,3,3]),C('Yercaud',[3,3,3,2,2,2,2,2,2,3,3,3]),C('Hogenakkal Falls',[3,3,1,1,1,1,2,2,2,3,3,3]),C('Shivanasamudra Falls',[2,2,1,1,1,2,3,3,3,3,3,2]),C('Chunchi Falls',[2,2,1,1,1,2,3,3,3,3,2,2]),C('Abbey and Iruppu Falls, Coorg',[2,2,1,1,1,2,3,3,3,3,2,2]),C('Tirupati',[3,3,2,1,1,1,2,2,2,3,3,3]),C('Dharmasthala',[3,3,2,1,1,1,1,1,1,3,3,3]),C('Kukke Subramanya',[3,3,2,2,2,1,1,1,2,3,3,3]),C('Sringeri',[3,3,2,2,2,1,1,1,2,3,3,3]),C('Murudeshwar',[3,3,2,1,1,1,1,1,2,3,3,3]),C('Shravanabelagola',[3,3,2,1,1,2,2,2,2,3,3,3])],
 event:[MM('Lalbagh flower show',[[1,1],[8,8]],'Republic Day and Independence Day editions'),M('Tabebuia blooms',3,4,'pink trumpet trees'),M('Coffee blossom',3,4,'Coorg, Chikmagalur'),M('Ooty flower show',5,5),M('Jog Falls in full flow',7,10),M('Mysuru Dasara',9,10),M('Hampi Utsav',11,11,'dates vary'),M('Kadalekai Parishe',11,12,'groundnut fair')]}},
 pune:{name:'Pune & Mumbai',data:{
 fruit:[M('Alphonso mango',4,6,'Konkan'),M('Strawberry',12,3,'Mahabaleshwar'),M('Grapes',2,4,'Nashik'),M('Watermelon',3,6),M('Custard apple',9,11,'Purandar'),M('Jamun',5,7),M('Orange',11,2),M('Chikoo',10,2,'Dahanu'),M('Guava',8,12)],
-fest:[D('Sankranti',1,14),D('Republic Day',1,26),D('Shivaji Jayanti',2,19),D('Ambedkar Jayanti',4,14),D('Maharashtra Day',5,1),D('Independence Day',8,15),D('Gandhi Jayanti',10,2),D('Christmas',12,25),
-X('Maha Shivaratri',[2027,3,6,3,6]),X('Holi',[2027,3,22,3,22,1]),X('Gudi Padwa',[2027,4,7,4,7,1]),X('Ganeshotsav',[2027,9,4,9,14,1]),
-X('Dasara',[2026,10,20,10,20],[2027,10,4,10,14,1]),X('Diwali',[2026,11,8,11,11],[2027,10,28,11,1,1])],
+fest:[NH(X('Sankranti',[2027,1,15,1,15],[2028,1,15,1,15])),D('Republic Day',1,26),D('Shivaji Jayanti',2,19),D('Ambedkar Jayanti',4,14),D('Maharashtra Day',5,1),D('Independence Day',8,15),D('Gandhi Jayanti',10,2),D('Christmas',12,25),
+X('Maha Shivaratri',[2027,3,6,3,6]),X('Eid al-Fitr',[2027,3,10,3,10]),X('Holi',[2027,3,22,3,22]),X('Good Friday',[2027,3,26,3,26]),X('Gudi Padwa',[2027,4,7,4,7]),X('Ram Navami',[2027,4,15,4,15]),X('Mahavir Jayanti',[2027,4,19,4,19]),X('Bakrid',[2027,5,17,5,17]),X('Buddha Purnima',[2027,5,20,5,20]),X('Muharram',[2027,6,16,6,16]),X('Parsi New Year',[2027,8,15,8,15]),X('Eid-e-Milad',[2027,8,15,8,15]),OFF(X('Ganeshotsav',[2027,9,4,9,14]),[2027,9,4]),
+X('Dasara',[2026,10,20,10,20],[2027,10,9,10,9]),OFF(X('Diwali',[2026,11,8,11,11],[2027,10,29,10,31]),[2027,10,29],[2027,10,30]),X('Guru Nanak Jayanti',[2027,11,14,11,14])],
 trip:[C('Lonavala',[3,3,2,1,1,2,3,3,3,3,3,3]),C('Mahabaleshwar',[3,3,2,2,2,1,1,1,2,3,3,3]),C('Matheran',[3,3,2,2,1,1,1,1,2,3,3,3]),C('Alibaug',[3,3,2,1,1,1,1,1,2,2,3,3]),C('Ganpatipule',[3,3,2,1,1,1,1,1,2,2,3,3]),C('Kaas Plateau',[1,1,1,1,1,1,2,3,3,3,1,1]),C('Igatpuri',[2,2,2,1,1,2,3,3,3,3,3,2]),C('Tamhini Ghat and Mulshi falls',[1,1,1,1,1,2,3,3,3,2,1,1]),C('Bhivpuri Falls',[1,1,1,1,1,2,3,3,3,2,1,1]),C('Thoseghar Falls, Satara',[1,1,1,1,1,2,3,3,3,3,1,1]),C('Randha Falls, Bhandardara',[1,1,1,1,1,1,2,3,3,3,2,1]),C('Shirdi',[3,3,2,1,1,2,2,2,2,3,3,3]),C('Pandharpur',[3,3,2,1,1,2,2,2,2,3,3,3]),C('Ashtavinayak circuit',[3,3,2,1,1,2,2,2,2,3,3,3]),C('Trimbakeshwar and Nashik',[3,3,2,2,2,2,3,3,3,3,3,3]),C('Bhimashankar',[3,3,2,1,1,2,2,2,2,3,3,3]),C('Jejuri',[3,3,2,1,1,2,2,2,2,3,3,3])],
 event:[M('Kaas Plateau flowers',8,10,'peak Sep'),M('Sahyadri waterfalls',7,9,'Lonavala, Bhivpuri'),M('Kala Ghoda Festival',2,2,'Mumbai'),M('Flamingos in Mumbai',11,3,'Sewri, Airoli'),M('Sawai Gandharva',12,12,'Pune, dates vary'),Object.assign(F(X('Nashik Kumbh Mela',[2026,10,31,10,31],[2027,8,2,8,2],[2027,8,31,8,31],[2027,9,11,9,12])),{note:'begins 31 Oct; holy-bath days Aug–Sep 2027'}),M('Pandharpur Ashadhi Wari',6,7,'dates vary'),M('Pandharpur Kartiki Wari',11,11,'dates vary')]}}
 };
-const mkLong=f=>{const A={n:'Long weekends',s:[]},B={n:'Take 1 day off, get 4 days',s:[]};
-f.forEach(it=>it.s.forEach(([y,m1,d1,m2,d2])=>{if(it.c||m1!==m2||d1!==d2||!(it.fixed||y<=2026))return;const w=new Date(y,m1-1,d1).getDay();
- const sp=(o1,o2,t)=>{const a=new Date(y,m1-1,d1+o1),z=new Date(y,m1-1,d1+o2);if(a.getFullYear()!==z.getFullYear())return;t.s.push([a.getFullYear(),a.getMonth()+1,a.getDate(),z.getMonth()+1,z.getDate(),0])};
- if(w===5)sp(0,2,A);else if(w===1)sp(-2,0,A);else if(w===4)sp(0,3,B);else if(w===2)sp(-3,0,B)}));
-A.e=B.e=A.next=B.next=A.fixed=B.fixed=1;A.note='3 days, no leave';B.note='1 leave day';A.rs='Long weekend';B.rs='4-day break';return[A,B]};
+const mkLong=f=>{const A={n:'Long weekends',s:[]},B={n:'Take 1 day off, get 4 or more days',id:'Take 1 day off, get 4 days',lv:1,s:[]},hol=new Set();
+ const add=(y,m,d)=>hol.add(+new Date(y,m-1,d)),dy=(t,n)=>{const d=new Date(t);return +new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
+ f.forEach(it=>{if(it.nh)return;it.s.forEach(([y,m1,d1,m2,d2])=>{if((it.fixed||y<=OFFICIAL_TO)&&m1===m2&&d1===d2)add(y,m1,d1)});(it.off||[]).forEach(([y,m,d])=>{if(y<=OFFICIAL_TO)add(y,m,d)})});
+ const wd=t=>new Date(t).getDay()%6!==0,free=(t,x)=>t===x||!wd(t)||hol.has(t),seen=new Set();
+ const run=(t,x)=>{let a=t,z=t;while(free(dy(a,-1),x))a=dy(a,-1);while(free(dy(z,1),x))z=dy(z,1);return[a,z]};
+ const put=(o,[a,z],min)=>{const p=new Date(a),q=new Date(z),n=Math.round((z-a)/864e5)+1,k=a+'-'+z;if(n<min||p.getFullYear()!==q.getFullYear()||seen.has(k))return;seen.add(k);o.s.push([p.getFullYear(),p.getMonth()+1,p.getDate(),q.getMonth()+1,q.getDate(),0])};
+ [...hol].filter(wd).forEach(t=>{put(A,run(t),3);[-1,1].forEach(o=>{const x=dy(t,o);if(!free(x)&&free(dy(x,-1))&&free(dy(x,1)))put(B,run(x,x),4)})});
+ [A,B].forEach(o=>o.s.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]));
+A.e=B.e=A.next=B.next=A.fixed=B.fixed=1;A.note='no leave';B.note='1 leave day';A.rs='Long weekend';B.rs='Break with 1 leave day';return[A,B]};
 for(const k in CITIES)CITIES[k].data.long=mkLong(CITIES[k].data.fest);
 const CROWD={Coorg:[3,2,2,3,3,1,1,2,2,3,3,3],Chikmagalur:[3,2,2,2,2,1,1,2,2,3,3,3],Sakleshpur:[2,2,1,1,1,1,1,2,1,2,2,3],Wayanad:[3,2,2,3,2,1,1,2,2,3,3,3],Ooty:[2,2,2,3,3,2,1,1,2,3,2,3],Hampi:[3,2,2,1,1,1,1,1,2,2,3,3],Gokarna:[3,2,2,1,1,1,1,1,1,2,3,3],Munnar:[3,2,2,3,3,1,1,1,2,3,3,3],Mysuru:[3,2,2,2,2,1,1,2,3,3,2,3],Mangalore:[2,2,2,2,2,1,1,1,1,2,2,3],Udupi:[2,2,2,2,2,1,1,1,1,2,2,3],
 Lonavala:[2,2,1,1,1,2,3,3,3,2,2,3],Mahabaleshwar:[3,2,2,3,3,1,1,1,2,3,3,3],Matheran:[3,2,2,3,3,1,1,1,2,3,3,3],Alibaug:[3,2,2,2,2,1,1,1,2,3,3,3],Ganpatipule:[2,2,2,2,3,1,1,1,1,2,2,3],'Kaas Plateau':[1,1,1,1,1,1,2,3,3,3,1,1],Igatpuri:[2,2,1,1,1,2,3,3,3,2,2,2]};
@@ -265,13 +278,16 @@ const rt=a=>{if(a.every(Boolean))return'Year-round';const o=[];for(let i=0;i<12;
 const LS={get(){try{return JSON.parse(localStorage.getItem('sweetspot')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('sweetspot',JSON.stringify(v))}catch(e){}}};
 const st={city:'blr',on:new Set(['fest','long','trip']),pins:{blr:new Set(),pune:new Set()},col:new Set(['season','fest']),avoid:false,range:6,key:false,pop:false,month:null,tab:'plan',plan:{when:'lw',i:0,types:[],quiet:true},more:{}};
 (function(){const s=LS.get();if(s.city&&CITIES[s.city])st.city=s.city;st.avoid=!!s.avoid;if([6,9,12].includes(s.range))st.range=s.range;st.key=!s.seen;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(x=>COL[x]));if(s.pins)for(const k in st.pins)if(Array.isArray(s.pins[k]))st.pins[k]=new Set(s.pins[k]);
- if(s.tab==='cal'||s.tab==='plan')st.tab=s.tab;if(s.plan&&typeof s.plan==='object')Object.assign(st.plan,{when:s.plan.when||'lw',i:+s.plan.i||0,types:Array.isArray(s.plan.types)?s.plan.types:[],quiet:s.plan.quiet!==false});
- try{const q=new URLSearchParams(location.hash.slice(1));if(CITIES[q.get('c')]){st.city=q.get('c');st.pins[st.city]=new Set((q.get('p')||'').split(',').filter(Boolean));
-  const t=q.get('tab');if(t==='cal'||t==='plan')st.tab=t;else if(q.get('p'))st.tab='cal';
-  const w=q.get('w'),mw=w&&/^(lw|m)(\d+)$/.exec(w);if(mw)Object.assign(st.plan,{when:mw[1]==='lw'?'lw':'mon',i:+mw[2]});else if(w==='any')st.plan.when='any';
-  if(q.has('ty'))st.plan.types=q.get('ty').split('|').filter(Boolean);if(q.get('q')==='0')st.plan.quiet=false}}catch(e){}})();
-function save(){LS.set({city:st.city,avoid:st.avoid,range:st.range,seen:1,tab:st.tab,plan:st.plan,on:[...st.on],pins:Object.fromEntries(Object.entries(st.pins).map(([k,v])=>[k,[...v]]))});
- try{const p=[...st.pins[st.city]],pl=st.plan,a=['c='+st.city];if(p.length)a.push('p='+p.map(encodeURIComponent).join(','));a.push('tab='+st.tab);a.push('w='+(pl.when==='any'?'any':(pl.when==='lw'?'lw':'m')+pl.i));if(pl.types.length)a.push('ty='+pl.types.join('|'));if(!pl.quiet)a.push('q=0');history.replaceState(null,'','#'+a.join('&'))}catch(e){}}
+ if(s.tab==='cal'||s.tab==='plan')st.tab=s.tab;if(s.plan&&typeof s.plan==='object')Object.assign(st.plan,{when:s.plan.when||'lw',i:+s.plan.i||0,types:Array.isArray(s.plan.types)?s.plan.types:[],quiet:s.plan.quiet!==false,w:s.plan.w});
+ try{const q=new URLSearchParams(location.hash.slice(1)),c=q.get('c');if(CITIES[c]){st.city=c;
+  const link=new Set(((/(?:^#|&)p=([^&]*)/.exec(location.hash)||[])[1]||'').split(',').filter(Boolean).map(decodeURIComponent)),mine=st.pins[c];
+  // A link never overwrites saved pins: if they differ, show the link's pins and keep the saved ones until the person chooses.
+  if(link.size){if(mine.size&&!(mine.size===link.size&&[...link].every(x=>mine.has(x))))st.shared={c,mine};st.pins[c]=link}
+  const t=q.get('tab');if(t==='cal'||t==='plan')st.tab=t;else if(link.size)st.tab='cal';
+  if(q.get('w')){st.plan.w=q.get('w');st.plan.types=(q.get('ty')||'').split('|').filter(Boolean);st.plan.quiet=q.get('q')!=='0'}}}catch(e){}})();
+function save(){const pl=st.plan;pl.w=whenId();const own=Object.fromEntries(Object.entries(st.pins).map(([k,v])=>[k,[...(st.shared&&st.shared.c===k?st.shared.mine:v)]]));
+ LS.set({city:st.city,avoid:st.avoid,range:st.range,seen:1,tab:st.tab,plan:pl,on:[...st.on],pins:own});
+ try{const p=[...st.pins[st.city]],a=['c='+st.city];if(p.length)a.push('p='+p.map(encodeURIComponent).join(','));a.push('tab='+st.tab);a.push('w='+pl.w);if(pl.types.length)a.push('ty='+pl.types.join('|'));if(!pl.quiet)a.push('q=0');history.replaceState(null,'','#'+a.join('&'))}catch(e){}}
 WIN=mkWin(st.range);
 let SW=null;
 function frag(it,j){const{y,m}=WIN[j],dim=new Date(y,m+1,0).getDate();let r=null;
@@ -285,10 +301,10 @@ const val=(it,j)=>{if(it.c){const m=WIN[j].m,w=it.c[m];if(w>=2&&st.avoid&&kvf(it
 const first=it=>{const t=new Date(T.getFullYear(),T.getMonth(),T.getDate())-0;let best=null,bk=1e15;for(const sp of it.s){if(sp[0]<1900)continue;const e=new Date(sp[0],sp[3]-1,sp[4])-0;if(e>=t&&e<bk){bk=e;best=sp}}return best};
 const PIN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 14v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 const fd=(m,d)=>d+' '+MN[m-1];
-const stat=it=>{if(!it.e)return'';const s=first(it);return it.fixed||(s&&s[0]<=2026)?'Official':'Expected'};
+const stat=it=>{if(!it.e)return'';const s=first(it);return it.fixed||(!it.nh&&s&&s[0]<=OFFICIAL_TO)?'Official':'Expected'};
 const lab=it=>{if(!it.e){if(it.c)return 'Quiet: '+(rt(it.c.map((w,m)=>w>=2&&((it.k||[])[m]||2)<=2))||'rarely');return rt(MN.map((_,m)=>it.s.some(s=>m+1>=s[0]&&m+1<=s[2])))+(it.note?' · '+it.note:'')}const s=first(it);if(!s)return it.note||'';const[,a,b,c,d]=s;const r=a===c?(b===d?fd(a,b):b+'–'+d+' '+MN[a-1]):fd(a,b)+' – '+fd(c,d);return(it.next?'Next ':'')+(stat(it)==='Expected'?'~':'')+r+(it.note?' · '+it.note:'')};
 const sk=it=>{const s=first(it);return s?s[0]*500+s[1]*40+s[2]:0};
-const key=(l,it)=>l+':'+it.n;
+const key=(l,it)=>l+':'+(it.id||it.n);
 const vis=it=>!it.e||it.s.length===0||!!first(it);
 const EX={blr:[['Mango in Ooty',['fruit:Mango','trip:Ooty']],['Long weekend in Coorg',['long:Long weekends','trip:Coorg']]],pune:[['Strawberries at Mahabaleshwar',['fruit:Strawberry','trip:Mahabaleshwar']],['Waterfalls at Lonavala',['event:Sahyadri waterfalls','trip:Lonavala']]]};
 const mlab=w=>MN[w.m]+' ’'+String(w.y).slice(2);
@@ -325,12 +341,19 @@ function hero(R){const{p,n,sc,best,vd,hasG}=R;
 const TAGORDER=['Hills','Beach','Waterfalls','Pilgrimage','Heritage'];
 const HZ=()=>Array.from({length:12},(_,j)=>({y:Y0+Math.floor((S+j)/12),m:(S+j)%12}));
 const pst=(it,y,m,lw)=>it.c[m]<2?'skip':Math.min(3,kvf(it,y,m)+(lw?1:0))===3?'busy':'quiet';
-function lwList(){const out=[];(CITIES[st.city].data.long||[]).forEach(it=>it.s.forEach(sp=>{const[y,m1,d1,m2,d2]=sp;if(new Date(y,m2-1,d2)-0<TODAY)return;const j=(y-Y0)*12+(m1-1-S);if(j<0||j>11)return;out.push({y,m:m1-1,k:y*500+m1*40+d1,label:rg(sp),leave:it.rs==='4-day break'})}));return out.sort((a,b)=>a.k-b.k).slice(0,5)}
+function lwList(){const out=[];(CITIES[st.city].data.long||[]).forEach(it=>it.s.forEach(sp=>{const[y,m1,d1,m2,d2]=sp;if(new Date(y,m2-1,d2)-0<TODAY)return;const j=(y-Y0)*12+(m1-1-S);if(j<0||j>11)return;out.push({y,m:m1-1,k:y*500+m1*40+d1,id:'lw'+ymd(y,m1,d1)+'-'+ymd(y,m2,d2),days:Math.round((new Date(y,m2-1,d2)-new Date(y,m1-1,d1))/864e5)+1,label:rg(sp),leave:!!it.lv})}));return out.sort((a,b)=>a.k-b.k)}
+const ymd=(y,m,d)=>''+y+String(m).padStart(2,'0')+(d?String(d).padStart(2,'0'):'');
+// A chosen date is saved and shared as the date itself (lw20261225-20261227, m202612), never as a place in the list, because the list moves on.
+function whenId(){const pl=st.plan;if(pl.when==='any')return'any';if(pl.when==='mon'){const w=HZ()[Math.min(pl.i,11)];return'm'+ymd(w.y,w.m+1)}const L=lwList();return L.length?L[Math.min(pl.i,L.length-1)].id:'lw0'}
+function pickWhen(w){const pl=st.plan;st.gone='';if(w==='any'){pl.when='any';return}
+ let q;if(q=/^(lw|m)(\d{1,2})$/.exec(w)){pl.when=q[1]==='lw'?'lw':'mon';pl.i=+q[2];return}
+ if(q=/^m(\d{4})(\d\d)$/.exec(w)){pl.when='mon';const i=HZ().findIndex(h=>h.y===+q[1]&&h.m===+q[2]-1);pl.i=Math.max(0,i);if(i<0&&MN[q[2]-1])st.gone=MN[q[2]-1]+' '+q[1];return}
+ if(q=/^lw(\d{4})(\d\d)(\d\d)-\d{4}(\d\d)(\d\d)$/.exec(w)){pl.when='lw';const i=lwList().findIndex(l=>l.id===w);pl.i=Math.max(0,i);if(i<0&&MN[q[2]-1]&&MN[q[4]-1])st.gone=rg([+q[1],+q[2],+q[3],+q[4],+q[5]])+' '+q[1]}}
 function periods(){const pl=st.plan,H=HZ();
  if(pl.when==='any')return{any:1,per:H,title:'Any time in the next 12 months'};
  if(pl.when==='mon'){const i=Math.min(pl.i,11),w=H[i];return{per:[w],title:MN[w.m]+' '+w.y,j:i}}
  const L=lwList();if(!L.length)return{per:[],title:'No upcoming long weekends found'};const l=L[Math.min(pl.i,L.length-1)];
- return{per:[{y:l.y,m:l.m}],title:(l.leave?'4-day break ':'Long weekend ')+l.label,j:(l.y-Y0)*12+(l.m-S)}}
+ return{per:[{y:l.y,m:l.m}],title:(l.leave||l.days>3?l.days+'-day break ':'Long weekend ')+l.label,j:(l.y-Y0)*12+(l.m-S)}}
 function planResults(){const P=periods(),pl=st.plan,rank={quiet:2,busy:1,skip:0};
  const D=CITIES[st.city].data.trip.filter(it=>!pl.types.length||it.tg.some(t=>pl.types.includes(t)));
  const rows=D.map(it=>{let best='skip',bi=0;P.per.forEach((w,i)=>{const s=pst(it,w.y,w.m,pl.when==='lw');if(rank[s]>rank[best]){best=s;bi=i}});
@@ -344,7 +367,7 @@ const preason=(r,P)=>{const it=r.it,w=r.w,mn=MN[w.m];
  return best+' in '+mn+(r.state==='quiet'?', and fewer people':', but expect crowds')};
 function renderPlan(){const pl=st.plan,D=CITIES[st.city].data;
  const mk=(id,items)=>{const e=document.getElementById(id);e.innerHTML='';items.forEach(([t,on,fn])=>{const b=document.createElement('button');b.className='chip'+(on?' on':'');b.style.setProperty('--c','#1f8a8a');b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=fn;e.appendChild(b)})};
- const set=o=>{track('plan-change');Object.assign(pl,o);st.more.p=false;save();render()};
+ const set=o=>{track('plan-change');st.gone='';Object.assign(pl,o);st.more.p=false;save();render()};
  mk('pw',[['Next long weekend',pl.when==='lw',()=>set({when:'lw',i:0})],['Pick a month',pl.when==='mon',()=>set({when:'mon',i:0})],['Any time',pl.when==='any',()=>set({when:'any'})]]);
  const H=HZ(),L=lwList();
  mk('pw2',pl.when==='lw'?L.map((l,i)=>[l.label+(l.leave?' · 1 leave day':''),Math.min(pl.i,L.length-1)===i,()=>set({i})]):pl.when==='mon'?H.map((w,i)=>[mlab(w),pl.i===i,()=>set({i})]):[]);
@@ -352,7 +375,7 @@ function renderPlan(){const pl=st.plan,D=CITIES[st.city].data;
  mk('pt',[['All places',!pl.types.length,()=>set({types:[]})]].concat(tags.map(t=>[t,pl.types.includes(t),()=>set({types:pl.types.includes(t)?pl.types.filter(x=>x!==t):pl.types.concat(t)})])));
  mk('pc',[['Keep it quiet',pl.quiet,()=>set({quiet:true})],['Fine either way',!pl.quiet,()=>set({quiet:false})]]);
  const R=planResults(),P=R.P,el=document.getElementById('pres'),shown=st.more.p?R.ok:R.ok.slice(0,6);
- let h='<div class="pres-h">'+P.title+' · '+R.ok.length+' place'+(R.ok.length===1?'':'s')+' fit</div>'+(pl.when==='lw'?'<div class="also" style="margin:0 0 6px">Long weekends are busier everywhere, so every place is counted one step busier than usual.</div>':'');
+ let h=(st.gone?'<div class="note">'+st.gone+' is not in the current list, so this shows '+(pl.when==='mon'?'this month':'the next long weekend')+' instead.</div>':'')+'<div class="pres-h">'+P.title+' · '+R.ok.length+' place'+(R.ok.length===1?'':'s')+' fit</div>'+(pl.when==='lw'?'<div class="also" style="margin:0 0 6px">Long weekends are busier everywhere, so every place is counted one step busier than usual.</div>':'');
  if(!R.ok.length)h+='<div class="ps" style="color:var(--mute);margin-top:6px">Nothing fits.'+(pl.types.length?' Try “All places”.':'')+(pl.when!=='any'?' Try another date or “Any time”.':'')+'</div>';
  shown.forEach(r=>{const it=r.it,q=r.state==='quiet';
   h+='<div class="pcard'+(!q&&pl.quiet?' dim':'')+'"><div class="pt"><span class="pn">'+it.n+'</span><span class="pill '+(q?'q':'b')+'">'+(q?'Quiet':'Busy')+'</span></div><div class="ps">'+preason(r,P)+'</div>'+(it.cau&&(P.any||(!it.cm&&!it.ko)||(it.cm&&it.cm.includes(r.w.m))||(it.ko&&it.ko[r.w.y+'-'+r.w.m]))?'<div class="pw">Note: '+it.cau+'</div>':'')+'<div class="ps">'+it.tg.join(' · ')+'</div><button class="lk seecal" data-n="'+it.n+'">See on calendar</button></div>'});
@@ -375,9 +398,10 @@ function monthHero(R,j){const w=WIN[j],m=w.m,{p,n,vd}=R,D=CITIES[st.city].data,v
 function render(){
   document.documentElement.style.setProperty('--n',WIN.length);
   const cy=document.getElementById('city');cy.innerHTML='';
-  for(const k in CITIES){const b=document.createElement('button');b.textContent=CITIES[k].name;b.setAttribute('aria-pressed',k===st.city);b.onclick=()=>{st.city=k;st.month=null;track('city: '+k);save();render()};cy.appendChild(b)}
+  for(const k in CITIES){const b=document.createElement('button');b.textContent=CITIES[k].name;b.setAttribute('aria-pressed',k===st.city);b.onclick=()=>{const w=whenId();st.city=k;st.month=null;pickWhen(w);st.gone='';track('city: '+k);save();render()};cy.appendChild(b)}
   document.getElementById('tabp').setAttribute('aria-selected',st.tab==='plan');document.getElementById('tabc').setAttribute('aria-selected',st.tab==='cal');
   document.getElementById('planview').hidden=st.tab!=='plan';document.getElementById('calview').hidden=st.tab!=='cal';
+  document.getElementById('shared').hidden=!(st.shared&&st.shared.c===st.city);
   if(st.tab==='plan'){renderPlan();return}
   const rg=document.getElementById('range');rg.innerHTML='';
   [6,9,12].forEach(m=>{const b=document.createElement('button');b.textContent=m+' months';b.setAttribute('aria-pressed',st.range===m);b.onclick=()=>{track('range: '+m);st.range=m;st.month=null;WIN=mkWin(m);save();render()};rg.appendChild(b)});
@@ -434,6 +458,10 @@ document.getElementById('keyb').onclick=()=>{track('key-toggle');st.key=!st.key;
 document.addEventListener('click',e=>{if(st.pop&&!(e.target.closest&&e.target.closest('.vcw'))){st.pop=false;render()}});
 document.getElementById('tabp').onclick=()=>{track('tab: plan');st.tab='plan';save();render()};
 document.getElementById('tabc').onclick=()=>{track('tab: calendar');st.tab='cal';save();render()};
+document.getElementById('shmine').onclick=()=>{track('shared-back');st.pins[st.shared.c]=st.shared.mine;st.shared=null;save();render()};
+document.getElementById('shuse').onclick=()=>{track('shared-replace');st.shared=null;save();render()};
+window.addEventListener('hashchange',()=>location.reload());
+if(st.plan.w)pickWhen(st.plan.w);
 paintKey();save();render();
 </script>
 </body>
