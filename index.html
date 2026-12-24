@@ -10,6 +10,13 @@
 <meta property="og:url" content="https://kabaurkahan.com/">
 <meta property="og:title" content="Kab Aur Kahan">
 <meta property="og:description" content="The right time for the good things: fruit, festivals, long weekends and getaways.">
+<meta property="og:site_name" content="Kab Aur Kahan">
+<meta property="og:image" content="https://kabaurkahan.com/share-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kab Aur Kahan: a year of fruit, places and blooms, each in its best months">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#faf7f2">
 <style>
 :root{--bg:#faf7f2;--card:#fff;--ink:#1f1d1a;--mute:#7a746b;--line:#e8e2d8;--sweet:#2e9e6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -184,6 +191,9 @@ button.mh{border:0;background:none;font-family:inherit;cursor:pointer}
 .note{background:var(--card);border:1px solid var(--sweet);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px}
 .note[hidden]{display:none}
 .nb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.nb .lk{margin:0;padding:6px 12px}
+.wa{display:inline-flex;align-items:center;gap:7px;margin:8px 0 4px;padding:8px 16px;border-radius:99px;background:#1b7f4f;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+.wa svg{width:17px;height:17px;fill:currentColor}
+.wa:focus-visible{outline:2px solid var(--sweet);outline-offset:2px}
 .also{font-size:12px;color:var(--mute);margin-top:12px}
 </style>
 </head>
@@ -302,6 +312,7 @@ function frag(it,j){const{y,m}=WIN[j],dim=new Date(y,m+1,0).getDate();let r=null
 const val=(it,j)=>{if(it.c){const m=WIN[j].m,w=it.c[m];if(w>=2&&st.avoid&&kvf(it,WIN[j].y,m)===3)return 1;return w}return frag(it,j)?2:0};
 const first=it=>{const t=new Date(T.getFullYear(),T.getMonth(),T.getDate())-0;let best=null,bk=1e15;for(const sp of it.s){if(sp[0]<1900)continue;const e=new Date(sp[0],sp[3]-1,sp[4])-0;if(e>=t&&e<bk){bk=e;best=sp}}return best};
 const PIN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 14v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const WA='<a class="wa" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Share on WhatsApp</a>';
 const fd=(m,d)=>d+' '+MN[m-1];
 const stat=it=>{if(!it.e)return'';const s=first(it);return it.fixed||(!it.nh&&s&&s[0]<=OFFICIAL_TO)?'Official':'Expected'};
 const lab=it=>{if(!it.e){if(it.c)return 'Quiet: '+(rt(it.c.map((w,m)=>w>=2&&((it.k||[])[m]||2)<=2))||'rarely');return rt(MN.map((_,m)=>it.s.some(s=>m+1>=s[0]&&m+1<=s[2])))+(it.note?' · '+it.note:'')}const s=first(it);if(!s)return it.note||'';const[,a,b,c,d]=s;const r=a===c?(b===d?fd(a,b):b+'–'+d+' '+MN[a-1]):fd(a,b)+' – '+fd(c,d);return(it.next?'Next ':'')+(stat(it)==='Expected'?'~':'')+r+(it.note?' · '+it.note:'')};
@@ -377,7 +388,7 @@ function renderPlan(){const pl=st.plan,D=CITIES[st.city].data;
  mk('pt',[['All places',!pl.types.length,()=>set({types:[]})]].concat(tags.map(t=>[t,pl.types.includes(t),()=>set({types:pl.types.includes(t)?pl.types.filter(x=>x!==t):pl.types.concat(t)})])));
  mk('pc',[['Keep it quiet',pl.quiet,()=>set({quiet:true})],['Fine either way',!pl.quiet,()=>set({quiet:false})]]);
  const R=planResults(),P=R.P,el=document.getElementById('pres'),shown=st.more.p?R.ok:R.ok.slice(0,6);
- let h=(st.gone?'<div class="note">'+st.gone+' is not in the current list, so this shows '+(pl.when==='mon'?'this month':'the next long weekend')+' instead.</div>':'')+'<div class="pres-h">'+P.title+' · '+R.ok.length+' place'+(R.ok.length===1?'':'s')+' fit</div>'+(pl.when==='lw'?'<div class="also" style="margin:0 0 6px">Long weekends are busier everywhere, so every place is counted one step busier than usual.</div>':'');
+ let h=(st.gone?'<div class="note">'+st.gone+' is not in the current list, so this shows '+(pl.when==='mon'?'this month':'the next long weekend')+' instead.</div>':'')+'<div class="pres-h">'+P.title+' · '+R.ok.length+' place'+(R.ok.length===1?'':'s')+' fit</div>'+(pl.when==='lw'?'<div class="also" style="margin:0 0 6px">Long weekends are busier everywhere, so every place is counted one step busier than usual.</div>':'')+(R.ok.length?WA:'');
  if(!R.ok.length)h+='<div class="ps" style="color:var(--mute);margin-top:6px">Nothing fits.'+(pl.types.length?' Try “All places”.':'')+(pl.when!=='any'?' Try another date or “Any time”.':'')+'</div>';
  shown.forEach(r=>{const it=r.it,q=r.state==='quiet';
   h+='<div class="pcard'+(!q&&pl.quiet?' dim':'')+'"><div class="pt"><span class="pn">'+it.n+'</span><span class="pill '+(q?'q':'b')+'">'+(q?'Quiet':'Busy')+'</span></div><div class="ps">'+preason(r,P)+'</div>'+(it.cau&&(P.any||(!it.cm&&!it.ko)||(it.cm&&it.cm.includes(r.w.m))||(it.ko&&it.ko[r.w.y+'-'+r.w.m]))?'<div class="pw">Note: '+it.cau+'</div>':'')+'<div class="ps">'+it.tg.join(' · ')+'</div><button class="lk seecal" data-n="'+it.n+'">See on calendar</button></div>'});
@@ -422,7 +433,7 @@ function render(){
    skEl.querySelector('.q').onclick=()=>{track('quiet-only');st.avoid=!st.avoid;save();render()};
    if(n){skEl.querySelector('.clr').onclick=()=>{track('clear-pins');pn.clear();save();render()};
     skEl.querySelector('.cp').onclick=e=>{track('copy-link');try{navigator.clipboard.writeText(location.href);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy failed'}}}}
-  const det=document.getElementById('detail'),mo=st.month!=null&&st.month<WIN.length,hr=mo?{h:monthHero(R,st.month)}:hero(R);det.innerHTML=hr.h+(n&&!mo?'<div class="sv">Saved in this page’s link. Tap Share to send it.</div>':'');
+  const det=document.getElementById('detail'),mo=st.month!=null&&st.month<WIN.length,hr=mo?{h:monthHero(R,st.month)}:hero(R);det.innerHTML=hr.h+(n&&!mo?'<div class="sv">Saved in this page’s link. Share it with the people you are going with.</div>'+WA:'');
   if(hr.ex){const exs=document.createElement('div');exs.className='exs';exs.textContent='Try an example: ';
    EX[st.city].forEach(([t,ks])=>{const b=document.createElement('button');b.className='lk';b.textContent=t;b.onclick=()=>{track('example: '+t);ks.forEach(k=>pn.add(k));save();render()};exs.appendChild(b)});det.appendChild(exs)}
   const mx=det.querySelector('.mx');if(mx)mx.onclick=()=>{st.month=null;render()};
@@ -453,7 +464,14 @@ function render(){
 (function(){const r=document.getElementById('rows'),hl=j=>document.querySelectorAll('#stick .mh').forEach((m,i)=>m.classList.toggle('hl',i===j));
 r.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('.c');hl(c?+c.dataset.j:-1)});r.addEventListener('mouseleave',()=>hl(-1))})();
 const paintKey=()=>{document.getElementById('keyp').hidden=!st.key;document.getElementById('keyb').setAttribute('aria-expanded',st.key);document.getElementById('kc').textContent=st.key?'▴':'▾'};
-document.getElementById('shareb').onclick=async e=>{track('share');const b=e.currentTarget,names=sweet().p.map(x=>x.it.n),url=location.href,text=st.tab==='plan'?'Trip ideas for '+periods().title+' on Kab Aur Kahan':names.length?'My plan on Kab Aur Kahan: '+names.join(', '):'Kab Aur Kahan: the right time for the good things';
+// Chat apps can cut a link short at | ( ) ' ! or *, so those are escaped. The page reads them back as normal.
+const shareUrl=()=>location.href.replace(/[|()'!*]/g,ch=>'%'+ch.charCodeAt(0).toString(16).toUpperCase());
+function shareText(){
+ if(st.tab==='plan'){const{P,ok}=planResults(),top=ok.slice(0,3).map(r=>r.it.n),more=ok.length-top.length;
+  return'Where to go from '+CITIES[st.city].name+'? '+P.title+(top.length?': '+top.join('; ')+(more?' and '+more+' more':''):'')+'.'}
+ const names=sweet().p.map(x=>x.it.n);return names.length?'My plan on Kab Aur Kahan: '+names.join('; ')+'.':'Kab Aur Kahan: the right time for the good things.'}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.wa');if(a){track('share-whatsapp');a.href='https://wa.me/?text='+encodeURIComponent(shareText()+'\n'+shareUrl())}});
+document.getElementById('shareb').onclick=async e=>{track('share');const b=e.currentTarget,url=shareUrl(),text=shareText();
  try{if(navigator.share){await navigator.share({title:'Kab Aur Kahan',text,url});return}}catch(x){if(x&&x.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(x){b.textContent='Copy the address bar'}setTimeout(()=>b.textContent='Share',2000)};
 document.getElementById('keyb').onclick=()=>{track('key-toggle');st.key=!st.key;paintKey()};
