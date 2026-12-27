@@ -3,9 +3,10 @@
 // To add a weekend, add a line to WEEKENDS. The id is the w= part of a planner link.
 // It also refreshes the guide links in index.html and sitemap.xml. Pages for past weekends are left as they are.
 import {createRequire} from 'node:module';
-import {existsSync, readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import path from 'node:path';
+import {writeSitemap} from './sitemap.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
 const WEEKENDS = [
@@ -243,9 +244,4 @@ const marks = /(<!-- guides:start -->)[\s\S]*?(<!-- guides:end -->)/;
 if (!marks.test(index)) throw new Error('index.html has no guides:start and guides:end markers');
 writeFileSync(at('index.html'), index.replace(marks, (_, a, b) =>
   `${a}<p class="also">Long weekend guides from Bangalore: ${built.map(w => `<a href="/${w.slug}" style="color:inherit">${esc(w.holiday)}, ${w.range}</a>`).join(' · ')}</p>${b}`));
-const pages = WEEKENDS.filter(w => existsSync(at(`${w.slug}.html`)));
-writeFileSync(at('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', ...pages.map(w => '/' + w.slug)].map(p => `<url><loc>${SITE}${p}</loc></url>`).join('\n')}
-</urlset>
-`);
+writeSitemap(ROOT, SITE);
