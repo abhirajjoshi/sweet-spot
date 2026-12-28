@@ -188,6 +188,7 @@ button.mh{border:0;background:none;font-family:inherit;cursor:pointer}
 .pcard .ps{font-size:13px;color:var(--mute);margin-top:2px}
 .pcard .pw{font-size:12px;margin-top:6px}
 .pcard .lk,#pres>.lk{margin:8px 0 0}
+.pcard .yearl{display:inline-block;margin-left:6px;text-decoration:none}
 .note{background:var(--card);border:1px solid var(--sweet);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px}
 .note[hidden]{display:none}
 .nb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.nb .lk{margin:0;padding:6px 12px}
@@ -220,10 +221,11 @@ button.mh{border:0;background:none;font-family:inherit;cursor:pointer}
   <div id="rows"></div>
   </div>
   <!-- guides:start --><p class="also">Long weekend guides from Bangalore: <a href="/sankranti-2027-bangalore" style="color:inherit">Sankranti, 15–17 January</a> · <a href="/republic-day-2027-bangalore" style="color:inherit">Republic Day, 23–26 January</a> · <a href="/good-friday-2027-bangalore" style="color:inherit">Good Friday, 26–28 March</a></p><!-- guides:end -->
+  <!-- years:start --><p class="also">When to go in 2027: <a href="/coorg-2027" style="color:inherit">Coorg</a> · <a href="/chikmagalur-2027" style="color:inherit">Chikmagalur</a> · <a href="/ooty-2027" style="color:inherit">Ooty</a></p><!-- years:end -->
   <details class="src"><summary>How sure are we? Sources and disclaimer</summary>
   <p><b>Official</b>: fixed-date holidays, and 2026 and 2027 dates from the state holiday lists. <b>Expected</b> (marked ~): dates no state list confirms yet. Eid, Bakrid, Muharram and Eid-e-Milad depend on the moon and can still shift by a day. Fruit, blooms, events and weather are typical patterns, not guarantees.</p>
   <p>2027 holidays were checked on 23 Dec 2026 against press reports of the state lists: <a href="https://newskarnataka.com/bengaluru/karnataka-announces-2027-holidays-monthi-fest-on-restricted-list/22112026/" target="_blank" rel="noopener">Karnataka</a> and <a href="https://puneprimenews.com/pune/pune-district/maharashtra-public-holidays-2027-government-of-maharashtra-announces-public-holidays-for-2027-see-the-complete-list/" target="_blank" rel="noopener">Maharashtra</a>. Fruit seasons, events, comfort scores and crowd levels are from general knowledge and not yet verified. Crowd levels are estimates based on school holidays, long weekends and festival periods, not measured counts. On long weekends we count every place as one step busier than usual.</p></details>
-  <p style="text-align:center;margin-top:24px"><a class="lk" id="fb" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;padding:6px 14px;font-size:13px">💬 Spotted a mistake? Tell us</a></p><p class="hint">Starts from the current month. Version: 23 Dec 2026. Long weekends count Saturday and Sunday as days off and use official dates only. Visits are counted anonymously, with no cookies and no personal data.</p>
+  <p style="text-align:center;margin-top:24px"><a class="lk" id="fb" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;padding:6px 14px;font-size:13px">💬 Spotted a mistake? Tell us</a></p><p class="hint">Starts from the current month. Version: 27 Dec 2026. Long weekends count Saturday and Sunday as days off and use official dates only. Visits are counted anonymously, with no cookies and no personal data.</p>
 </div>
 <script src="config.js"></script>
 <script>
@@ -313,6 +315,8 @@ function frag(it,j){const{y,m}=WIN[j],dim=new Date(y,m+1,0).getDate();let r=null
 const val=(it,j)=>{if(it.c){const m=WIN[j].m,w=it.c[m];if(w>=2&&st.avoid&&kvf(it,WIN[j].y,m)===3)return 1;return w}return frag(it,j)?2:0};
 const first=it=>{const t=new Date(T.getFullYear(),T.getMonth(),T.getDate())-0;let best=null,bk=1e15;for(const sp of it.s){if(sp[0]<1900)continue;const e=new Date(sp[0],sp[3]-1,sp[4])-0;if(e>=t&&e<bk){bk=e;best=sp}}return best};
 const PIN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 14v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+// Places with a year page. Filled in by tools/build-years.mjs.
+const YEARS=/*years:start*/{Coorg:'coorg-2027',Chikmagalur:'chikmagalur-2027',Ooty:'ooty-2027'}/*years:end*/;
 const WA='<a class="wa" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Share on WhatsApp</a>';
 const fd=(m,d)=>d+' '+MN[m-1];
 const stat=it=>{if(!it.e)return'';const s=first(it);return it.fixed||(!it.nh&&s&&s[0]<=OFFICIAL_TO)?'Official':'Expected'};
@@ -392,12 +396,13 @@ function renderPlan(){const pl=st.plan,D=CITIES[st.city].data;
  let h=(st.gone?'<div class="note">'+st.gone+' is not in the current list, so this shows '+(pl.when==='mon'?'this month':'the next long weekend')+' instead.</div>':'')+'<div class="pres-h">'+P.title+' · '+R.ok.length+' place'+(R.ok.length===1?'':'s')+' fit</div>'+(pl.when==='lw'?'<div class="also" style="margin:0 0 6px">Long weekends are busier everywhere, so every place is counted one step busier than usual.</div>':'')+(R.ok.length?WA:'');
  if(!R.ok.length)h+='<div class="ps" style="color:var(--mute);margin-top:6px">Nothing fits.'+(pl.types.length?' Try “All places”.':'')+(pl.when!=='any'?' Try another date or “Any time”.':'')+'</div>';
  shown.forEach(r=>{const it=r.it,q=r.state==='quiet';
-  h+='<div class="pcard'+(!q&&pl.quiet?' dim':'')+'"><div class="pt"><span class="pn">'+it.n+'</span><span class="pill '+(q?'q':'b')+'">'+(q?'Quiet':'Busy')+'</span></div><div class="ps">'+preason(r,P)+'</div>'+(it.cau&&(P.any||(!it.cm&&!it.ko)||(it.cm&&it.cm.includes(r.w.m))||(it.ko&&it.ko[r.w.y+'-'+r.w.m]))?'<div class="pw">Note: '+it.cau+'</div>':'')+'<div class="ps">'+it.tg.join(' · ')+'</div><button class="lk seecal" data-n="'+it.n+'">See on calendar</button></div>'});
+  h+='<div class="pcard'+(!q&&pl.quiet?' dim':'')+'"><div class="pt"><span class="pn">'+it.n+'</span><span class="pill '+(q?'q':'b')+'">'+(q?'Quiet':'Busy')+'</span></div><div class="ps">'+preason(r,P)+'</div>'+(it.cau&&(P.any||(!it.cm&&!it.ko)||(it.cm&&it.cm.includes(r.w.m))||(it.ko&&it.ko[r.w.y+'-'+r.w.m]))?'<div class="pw">Note: '+it.cau+'</div>':'')+'<div class="ps">'+it.tg.join(' · ')+'</div><button class="lk seecal" data-n="'+it.n+'">See on calendar</button>'+(st.city==='blr'&&YEARS[it.n]?'<a class="lk yearl" href="/'+YEARS[it.n]+'">See the year</a>':'')+'</div>'});
  if(!P.any&&P.per[0]){const m=P.per[0].m,al=[].concat(D.event,D.fruit).filter(it=>!it.e&&it.s.some(s=>s.length===4&&m+1>=s[0]&&m+1<=s[2])).map(it=>it.n).slice(0,5);if(al.length)h+='<div class="also">Also in '+MN[m]+': '+al.join(', ')+'.</div>'}
  if(R.ok.length>6&&!st.more.p)h+='<button class="lk morep">Show '+(R.ok.length-6)+' more</button>';
  if(R.skipped)h+='<div class="also">'+R.skipped+' place'+(R.skipped===1?' is':'s are')+' out of season then.</div>';
  el.innerHTML=h;
  el.querySelectorAll('.seecal').forEach(b=>b.onclick=()=>{track('plan-to-calendar');st.pins[st.city].add('trip:'+b.dataset.n);if(P.j!=null&&P.j>=0){if(P.j>=WIN.length){st.range=12;WIN=mkWin(12)}st.month=P.j}else st.month=null;st.tab='cal';save();render();window.scrollTo(0,0)});
+ el.querySelectorAll('.yearl').forEach(a=>a.onclick=()=>track('plan-to-year: '+a.getAttribute('href').slice(1)));
  const mp=el.querySelector('.morep');if(mp)mp.onclick=()=>{st.more.p=true;render()}}
 function monthHero(R,j){const w=WIN[j],m=w.m,{p,n,vd}=R,D=CITIES[st.city].data,v=vd[j];
  const ln=(t,x)=>x?'<div class="mv"><b>'+t+'</b><span>'+x+'</span></div>':'';
